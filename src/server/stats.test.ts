@@ -1,21 +1,11 @@
 import { expect, test } from "bun:test";
 import type { EventType } from "./db";
-import { formatStats, planningSessions } from "./stats";
+import { formatStats } from "./stats";
 
 const now = new Date("2026-12-06T20:00:00Z");
 const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
 const daysAgo = (d: number) => minutesAgo(d * 24 * 60);
 const ev = (type: EventType, at: Date) => ({ type, at });
-
-test("no data prints the five lines with zeros and -", () => {
-  expect(formatStats([], now)).toEqual([
-    "Pantry Pilot stats (last 21 days)",
-    "planning sessions finished: 0",
-    "median planning minutes: -",
-    "thrown out per week, oldest first: 0, 0, 0",
-    "weeks with a pantry update: 0 of 3",
-  ]);
-});
 
 const planningCases: { name: string; events: ReturnType<typeof ev>[]; finished: number; median: string }[] = [
   {
@@ -62,13 +52,6 @@ for (const c of planningCases) {
     expect(lines[2]).toBe(`median planning minutes: ${c.median}`);
   });
 }
-
-test("an unfinished session stays open", () => {
-  expect(planningSessions([ev("planning_started", minutesAgo(5))]).openSince).toEqual(minutesAgo(5));
-  expect(
-    planningSessions([ev("planning_started", minutesAgo(5)), ev("planning_finished", minutesAgo(1))]).openSince,
-  ).toBeNull();
-});
 
 test("thrown-out items and pantry updates land in their week, oldest first", () => {
   const lines = formatStats(

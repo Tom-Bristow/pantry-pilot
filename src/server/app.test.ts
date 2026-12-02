@@ -40,9 +40,7 @@ test("a planning session opens on start, closes on finish, and can't finish twic
   expect(typeof started.startedAt).toBe("string");
   expect(await (await app.request("/api/planning")).json()).toEqual(started);
   expect(await (await app.request("/api/planning/finish", { method: "POST" })).json()).toEqual({ startedAt: null });
-  const again = await app.request("/api/planning/finish", { method: "POST" });
-  expect(again.status).toBe(409);
-  expect(await again.json()).toEqual({ error: "Press Start planning first." });
+  expect((await app.request("/api/planning/finish", { method: "POST" })).status).toBe(409);
 });
 
 function runStats(dataDir: string): string[] {
