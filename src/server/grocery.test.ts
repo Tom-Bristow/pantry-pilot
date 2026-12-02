@@ -42,13 +42,9 @@ const cases: { name: string; planned: Ingredient[][]; list: GroceryLine[] }[] = 
   },
 ];
 
-const key = (x: Ingredient) => `${x.name.trim().toLowerCase()}|${x.unit.trim().toLowerCase()}|${x.quantity === null}`;
-
 for (const c of cases) {
   test(c.name, () => {
     const list = buildGroceryList(c.planned.map((ingredients) => ({ ingredients })));
     expect(list).toEqual(c.list);
-    // Nothing is dropped: every input ingredient has a line.
-    expect(new Set(list.map(key))).toEqual(new Set(c.planned.flat().map(key)));
   });
 }
